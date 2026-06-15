@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Football News – Latest Updates</title>
+  <style>
+    :root {
+      --green: #00a651;
+      --green-dark: #007a3d;
+      --green-light: #e6f7ee;
+      --text: #0f1923;
+      --text-muted: #6b7280;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --breaking: #dc2626;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #0f1923 0%, #1a2e3d 100%);
+      color: white;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-ball {
+      width: 36px;
+      height: 36px;
+      background: var(--green);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .live-badge {
+      background: var(--breaking);
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    /* Nav tabs */
+    .nav-scroll {
+      background: #1a2e3d;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-inner::-webkit-scrollbar { display: none; }
+
+    .nav-tab {
+      padding: 12px 18px;
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      letter-spacing: 0.2px;
+    }
+
+    .nav-tab:hover { color: white; }
+    .nav-tab.active {
+      color: var(--green);
+      border-bottom-color: var(--green);
+    }
+
+    /* Main layout */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: '';
+      display: block;
+      width: 4px;
+      height: 20px;
+      background: var(--green);
+      border-radius: 2px;
+    }
+
+    .refresh-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .refresh-btn:hover { background: var(--green-dark); }
+    .refresh-btn:active { transform: scale(0.97); }
+    .refresh-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .refresh-btn svg {
+      transition: transform 0.6s;
+    }
+    .refresh-btn.loading svg {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* News grid */
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+
+    .card.breaking {
+      border-color: var(--breaking);
+    }
+
+    .breaking-strip {
+      background: var(--breaking);
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .breaking-strip::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: white;
+      border-radius: 50%;
+      animation: pulse 1s infinite;
+    }
+
+    .card-visual {
+      background: linear-gradient(135deg, #0f1923, #1e3a5f);
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-visual::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 50%, rgba(0,166,81,0.2) 0%, transparent 60%);
+    }
+
+    .card-body {
+      padding: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .category-tag {
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .time-ago {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-left: auto;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .card-summary {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .card-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .team-chip {
+      background: #f3f4f6;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .vs {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 6px;
+    }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+
+    .skeleton-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .sk-visual { height: 140px; }
+    .sk-body { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .sk-tag { height: 20px; width: 80px; }
+    .sk-title { height: 18px; width: 90%; }
+    .sk-title2 { height: 18px; width: 65%; }
+    .sk-line { height: 14px; width: 100%; }
+    .sk-line2 { height: 14px; width: 80%; }
+    .sk-footer { height: 45px; border-top: 1px solid var(--border); margin: 8px 0 0; padding: 12px 18px; display: flex; gap: 8px; }
+    .sk-chip { height: 26px; width: 80px; }
+
+    /* Error */
+    .error-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .error-icon { font-size: 3rem; margin-bottom: 12px; }
+    .error-msg { color: var(--text-muted); margin-bottom: 20px; font-size: 0.95rem; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+    }
+
+    footer a { color: var(--green); text-decoration: none; }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .news-grid { grid-template-columns: 1fr; }
+      main { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-ball">⚽</div>
+      FootballHub
+    </div>
+    <span class="live-badge">LIVE</span>
+  </div>
+</header>
+
+<div class="nav-scroll">
+  <div class="nav-inner">
+    <button class="nav-tab active" data-category="all">All News</button>
+    <button class="nav-tab" data-category="premier_league">Premier League</button>
+    <button class="nav-tab" data-category="champions_league">Champions League</button>
+    <button class="nav-tab" data-category="transfers">Transfers</button>
+    <button class="nav-tab" data-category="world_cup">International</button>
+  </div>
+</div>
+
+<main>
+  <div class="section-header">
+    <h1 class="section-title">Latest Updates</h1>
+    <button class="refresh-btn" id="refreshBtn" onclick="loadNews()">
+      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+      </svg>
+      Refresh
+    </button>
+  </div>
+
+  <div class="news-grid" id="newsGrid">
+    <!-- Skeleton -->
+    ${Array(6).fill(0).map(() => `
+    <div class="skeleton-card">
+      <div class="skeleton sk-visual"></div>
+      <div class="sk-body">
+        <div class="skeleton sk-tag"></div>
+        <div class="skeleton sk-title"></div>
+        <div class="skeleton sk-title2"></div>
+        <div class="skeleton sk-line"></div>
+        <div class="skeleton sk-line2"></div>
+      </div>
+      <div class="sk-footer">
+        <div class="skeleton sk-chip"></div>
+        <div class="skeleton sk-chip"></div>
+      </div>
+    </div>`).join('')}
+  </div>
+</main>
+
+<footer>
+  <p>Powered by <a href="https://www.netlify.com/" target="_blank">Netlify</a> AI Gateway &mdash; FootballHub &copy; 2026</p>
+</footer>
+
+<script>
+  let currentCategory = 'all';
+
+  // Tab switching
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      currentCategory = tab.dataset.category;
+      loadNews();
+    });
+  });
+
+  async function loadNews() {
+    const grid = document.getElementById('newsGrid');
+    const btn = document.getElementById('refreshBtn');
+
+    btn.disabled = true;
+    btn.classList.add('loading');
+
+    // Show skeleton
+    grid.innerHTML = Array(6).fill(0).map(() => `
+      <div class="skeleton-card">
+        <div class="skeleton sk-visual"></div>
+        <div class="sk-body">
+          <div class="skeleton sk-tag"></div>
+          <div class="skeleton sk-title"></div>
+          <div class="skeleton sk-title2"></div>
+          <div class="skeleton sk-line"></div>
+          <div class="skeleton sk-line2"></div>
+        </div>
+        <div class="sk-footer">
+          <div class="skeleton sk-chip"></div>
+          <div class="skeleton sk-chip"></div>
+        </div>
+      </div>`).join('');
+
+    try {
+      const res = await fetch('/api/football-news?category=' + currentCategory);
+      if (!res.ok) throw new Error('Server error ' + res.status);
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      renderArticles(data.articles);
+    } catch (err) {
+      grid.innerHTML = `
+        <div class="error-state">
+          <div class="error-icon">⚠️</div>
+          <p class="error-msg">Could not load news. Please try again.</p>
+          <button class="refresh-btn" onclick="loadNews()">Try Again</button>
+        </div>`;
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove('loading');
+    }
+  }
+
+  function renderArticles(articles) {
+    const grid = document.getElementById('newsGrid');
+    grid.innerHTML = articles.map(a => `
+      <article class="card${a.isBreaking ? ' breaking' : ''}">
+        ${a.isBreaking ? '<div class="breaking-strip">BREAKING NEWS</div>' : ''}
+        <div class="card-visual">${a.emoji || '⚽'}</div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="category-tag">${escHtml(a.category)}</span>
+            <span class="time-ago">${escHtml(a.time)}</span>
+          </div>
+          <h2 class="card-title">${escHtml(a.title)}</h2>
+          <p class="card-summary">${escHtml(a.summary)}</p>
+        </div>
+        <div class="card-footer">
+          <span class="team-chip">${escHtml(a.team1)}</span>
+          ${a.team2 ? `<span class="vs">vs</span><span class="team-chip">${escHtml(a.team2)}</span>` : ''}
+        </div>
+      </article>
+    `).join('');
+  }
+
+  function escHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Load on start
+  loadNews();
+</script>
+</body>
+</html>
